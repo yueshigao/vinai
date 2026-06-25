@@ -1,0 +1,71 @@
+version: '3.9'
+
+services:
+  app:
+    build: .
+    container_name: vinai-app
+    ports:
+      - "8080:8080"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=vinai
+      - DB_USER=vinai
+      - DB_PASSWORD=vinai
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - MAIL_HOST=${MAIL_HOST:-smtp.gmail.com}
+      - MAIL_USERNAME=${MAIL_USERNAME:-}
+      - MAIL_PASSWORD=${MAIL_PASSWORD:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - vinai-net
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: vinai-postgres
+    environment:
+      POSTGRES_DB: vinai
+      POSTGRES_USER: vinai
+      POSTGRES_PASSWORD: vinai
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vinai -d vinai"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - vinai-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: vinai-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - vinai-net
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  vinai-net:
+    driver: bridge

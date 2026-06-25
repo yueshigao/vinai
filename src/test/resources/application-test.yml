@@ -1,0 +1,18 @@
+spring:
+  ai:
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:test-key-placeholder}
+      chat:
+        options:
+          model: claude-haiku-4-5-20251001  # cheaper model for tests
+  flyway:
+    enabled: true
+
+vinai:
+  guardrails:
+    rate-limit:
+      requests-per-minute: 100  # Relaxed for testing
+
+logging:
+  level:
+    io.vinai: DEBUG
